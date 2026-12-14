@@ -1,0 +1,24 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 512 512">
+  <rect width="512" height="512"
+        rx="90" fill="#090909"/>
+  <rect x="8" y="8" width="496" height="496"
+        rx="82" fill="none"
+        stroke="#ff2020" stroke-width="8"/>
+  <g transform="rotate(45 256 170)">
+    <path d="M256 38 L370 152 L297 152
+             L297 280 L215 280 L215 152
+             L142 152 Z" fill="#ff2020"/>
+  </g>
+  <g font-family="Arial,sans-serif"
+     font-weight="900" font-style="italic"
+     text-anchor="middle">
+    <text x="256" y="344" font-size="44"
+          fill="white">BADMINTON</text>
+    <text x="256" y="393" font-size="44"
+          fill="white">FOOTWORK</text>
+    <text x="256" y="462" font-size="68"
+          fill="#ff2020">PRO</text>
+  </g>
+</svg>
