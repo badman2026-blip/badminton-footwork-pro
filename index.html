@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>BADMINTON FOOTWORK PRO</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="app">
+
+<section id="home" class="screen active">
+  <h1>BADMINTON<br>FOOTWORK<br><em>PRO</em></h1>
+  <div class="home-logo">🏸</div>
+  <button onclick="selectMode('random')">ランダムフットワーク</button>
+  <button onclick="selectMode('pattern')">自由パターン</button>
+  <button onclick="selectMode('interval')">インターバルのみ</button>
+  <button class="secondary" onclick="showPatterns()">保存パターン一覧</button>
+  <button class="secondary" onclick="show('voiceSettings')">音声設定</button>
+</section>
+
+<section id="settings" class="screen">
+  <h2>練習設定</h2>
+  <p id="modeName"></p>
+
+  <div class="panel" id="methodPanel">
+    <label>トレーニング方法</label>
+    <select id="method" onchange="updateSettings()">
+      <option value="time">時間制</option>
+      <option value="count">回数制</option>
+    </select>
+  </div>
+
+  <div class="panel" id="workPanel">
+    <label>練習時間</label>
+    <select id="work" onchange="updateSettings()">
+      <option value="20">20秒</option>
+      <option value="30" selected>30秒</option>
+      <option value="40">40秒</option>
+      <option value="60">60秒</option>
+      <option value="custom">カスタム</option>
+    </select>
+    <input id="customWork" type="number" min="1" max="3600" value="45" hidden>
+  </div>
+
+  <div class="panel" id="countPanel" hidden>
+    <label>フットワーク回数</label>
+    <input id="count" type="number" min="1" max="999" value="20">
+  </div>
+
+  <div class="panel" id="patternPanel" hidden>
+    <label>練習パターン</label>
+    <select id="patternSelect"></select>
+    <button class="secondary" onclick="editPattern()">新規パターン作成</button>
+    <div id="repeatPanel">
+      <label>パターン繰り返し回数</label>
+      <select id="repeats"></select>
+    </div>
+  </div>
+
+  <div class="panel">
+    <label>休憩時間</label>
+    <select id="rest" onchange="updateSettings()">
+      <option value="10">10秒</option>
+      <option value="20" selected>20秒</option>
+      <option value="30">30秒</option>
+      <option value="custom">カスタム</option>
+    </select>
+    <input id="customRest" type="number" min="0" max="3600" value="45" hidden>
+  </div>
+
+  <div class="panel">
+    <label>セット数</label>
+    <select id="sets"></select>
+  </div>
+
+  <div class="panel">
+    <label>準備時間</label>
+    <select id="prepare">
+      <option value="3">3秒</option>
+      <option value="5">5秒</option>
+      <option value="10" selected>10秒</option>
+      <option value="15">15秒</option>
+      <option value="30">30秒</option>
+    </select>
+  </div>
+
+  <div class="panel" id="speedPanel">
+    <label>方向指示間隔</label>
+    <div class="speed-control">
+      <button onclick="changeSpeed(-0.1)">−</button>
+      <strong id="speedValue">1.5秒</strong>
+      <button onclick="changeSpeed(0.1)">＋</button>
+    </div>
+    <input id="speed" type="range" min="0.5" max="5" step="0.1" value="1.5"
+      oninput="setSpeed(this.value)">
+  </div>
+
+  <div class="panel" id="randomPanel">
+    <label class="check">
+      <input id="allowRepeat" type="checkbox">
+      同じ方向の連続を許可する
+    </label>
+  </div>
+
+  <button onclick="startTraining()">練習開始</button>
+  <button class="secondary" onclick="show('home')">戻る</button>
+</section>
+
+<section id="training" class="screen">
+  <div class="training-header">
+    <span id="phaseLabel">準備</span>
+    <span id="setLabel">1 / 3 SET</span>
+  </div>
+
+  <div id="remaining">00:30</div>
+  <div class="progress"><div id="progressBar"></div></div>
+
+  <div id="cueArea">
+    <svg id="arrow" viewBox="0 0 200 200" aria-hidden="true">
+      <g id="arrowShape">
+        <path d="M100 8 L192 98 L132 98 L132 192
+                 L68 192 L68 98 L8 98 Z" fill="#ff2020"/>
+      </g>
+    </svg>
+    <div id="directionText"></div>
+    <div id="bigTimer"></div>
+  </div>
+
+  <div id="repLabel"></div>
+
+  <div id="liveSpeed" class="speed-control">
+    <button onclick="changeSpeed(-0.1)">−</button>
+    <strong id="liveSpeedValue">1.5秒</strong>
+    <button onclick="changeSpeed(0.1)">＋</button>
+  </div>
+
+  <div class="training-buttons">
+    <button id="pauseButton" onclick="togglePause()">一時停止</button>
+    <button class="secondary" onclick="endTraining()">終了</button>
+  </div>
+</section>
+
+<section id="patternEditor" class="screen">
+  <h2>自由パターン編集</h2>
+  <input id="patternName" placeholder="パターン名" maxlength="40">
+  <p>追加する方向を選択</p>
+  <div id="directionGrid" class="direction-grid"></div>
+  <div id="sequenceList"></div>
+  <button class="secondary" onclick="undoDirection()">最後の方向を取り消す</button>
+  <button class="secondary" onclick="clearSequence()">すべて削除</button>
+  <button onclick="savePattern()">名前を付けて保存</button>
+  <button class="secondary" onclick="showPatterns()">戻る</button>
+</section>
+
+<section id="patterns" class="screen">
+  <h2>保存パターン一覧</h2>
+  <div id="savedList"></div>
+  <button onclick="editPattern()">新規登録</button>
+  <button class="secondary" onclick="show('home')">戻る</button>
+</section>
+
+<section id="voiceSettings" class="screen">
+  <h2>音声設定</h2>
+  <div class="panel">
+    <label class="check">
+      <input id="voiceEnabled" type="checkbox" checked>
+      音声案内 ON / OFF
+    </label>
+  </div>
+  <div class="panel">
+    <label>音量</label>
+    <input id="volume" type="range" min="0" max="1" step="0.1" value="1">
+  </div>
+  <p>方向・開始・休憩・再開・終了・カウントダウンを音声で案内します。</p>
+  <button onclick="speak('右前',true)">音声テスト</button>
+  <button onclick="saveVoice()">保存</button>
+  <button class="secondary" onclick="show('home')">戻る</button>
+</section>
+
+<section id="complete" class="screen">
+  <div class="trophy">🏆</div>
+  <h2>練習終了！</h2>
+  <p>お疲れさまでした！</p>
+  <button onclick="show('settings')">もう一度練習する</button>
+  <button class="secondary" onclick="show('home')">ホームへ</button>
+</section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
