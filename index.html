@@ -1062,7 +1062,7 @@
         <div class="setting-header">
           <div>
             <div class="setting-name">練習中の画面消灯防止</div>
-            <div class="setting-sub">タイマー動作中に自動ロックを防ぎます</div>
+            <div class="setting-sub">バックグラウンド音楽を止めずに画面ロックを防ぎます</div>
           </div>
           <label class="switch">
             <input type="checkbox" id="wakeLockToggle" checked onchange="toggleSetting('wakeLockEnabled', this.checked)" />
@@ -1142,7 +1142,6 @@
     { id: 'default-3', name: '全面6点巡回', steps: ['FL', 'FR', 'L', 'R', 'BL', 'BR'] }
   ];
 
-  // v2 key so updated defaults (20s work / 10s rest) apply cleanly
   let settings = loadJSON('fw8_settings_v2', DEFAULT_SETTINGS);
   let patterns = loadJSON('fw8_patterns_v1', DEFAULT_PATTERNS);
   let editingPatternId = null;
@@ -1163,7 +1162,6 @@
 
   let audioCtx = null;
   let wakeLockSentinel = null;
-  let fallbackAudioEl = null;
 
   function loadJSON(key, fallback) {
     try {
@@ -1271,24 +1269,6 @@
     speakText('ひだりまえ');
   }
 
-  function startSilentAudioKeepAlive() {
-    try {
-      if (!fallbackAudioEl) {
-        const silentWav = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
-        fallbackAudioEl = new Audio(silentWav);
-        fallbackAudioEl.loop = true;
-        fallbackAudioEl.volume = 0.01;
-      }
-      fallbackAudioEl.play().catch(() => {});
-    } catch (e) {}
-  }
-
-  function stopSilentAudioKeepAlive() {
-    if (fallbackAudioEl) {
-      fallbackAudioEl.pause();
-    }
-  }
-
   async function requestWakeLock() {
     const pill = document.getElementById('wakePill');
     if (!settings.wakeLockEnabled) {
@@ -1296,29 +1276,23 @@
       pill.classList.remove('active');
       return;
     }
-    startSilentAudioKeepAlive();
     if ('wakeLock' in navigator) {
       try {
         wakeLockSentinel = await navigator.wakeLock.request('screen');
         pill.textContent = '💡 画面常時ON: 有効';
         pill.classList.add('active');
         wakeLockSentinel.addEventListener('release', () => {
-          if (timerState.rafId) {
-            pill.textContent = '💡 画面常時ON: 補助稼働';
-          } else {
-            pill.textContent = '💡 画面常時ON: 待機';
-            pill.classList.remove('active');
-          }
+          pill.textContent = '💡 画面常時ON: 待機';
+          pill.classList.remove('active');
         });
         return;
       } catch (e) {}
     }
-    pill.textContent = '💡 画面常時ON: 補助稼働';
-    pill.classList.add('active');
+    pill.textContent = '💡 画面常時ON: 非対応';
+    pill.classList.remove('active');
   }
 
   function releaseWakeLock() {
-    stopSilentAudioKeepAlive();
     if (wakeLockSentinel) {
       wakeLockSentinel.release().catch(() => {});
       wakeLockSentinel = null;
