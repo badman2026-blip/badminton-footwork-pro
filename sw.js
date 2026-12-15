@@ -1,4 +1,4 @@
-const CACHE_NAME = 'footwork8-github-v4';
+const CACHE_NAME = 'footwork8-github-v5';
 const ASSETS = [
   './',
   './index.html',
